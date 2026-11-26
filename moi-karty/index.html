@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a74ff">
+<meta name="application-name" content="Мои карты">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мои карты">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Мои карты</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: one 680px column like a phone app; wallet stack of cards, grouped lists, floating glass dock at the bottom, forms in bottom sheets */
+:root{--bg:#f2f2f7;--surface:#fff;--surface2:#f2f2f7;--fg:#0b0b0d;--muted:#6c6c70;--line:rgba(60,60,67,.16);--accent:#0a74ff;--accent-fg:#fff;--tint:rgba(10,116,255,.12);
+--in:#1c9a4a;--neg:#e5352b;--warn:#8a5a00;--warn-bg:#fff3d6;--err-bg:#fde8e6;--glass:rgba(255,255,255,.74);--shadow:0 8px 30px rgba(0,0,0,.14);
+--h0:#14a38b;--h1:#3b82f6;--h2:#f97316;--h3:#8b5cf6;--h4:#52525b;
+--g0:linear-gradient(135deg,#14a38b,#065f46);--g1:linear-gradient(135deg,#3b82f6,#1e3a8a);--g2:linear-gradient(135deg,#fb923c,#be123c);--g3:linear-gradient(135deg,#8b5cf6,#4c1d95);--g4:linear-gradient(135deg,#52525b,#0a0a0b);
+--sans:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1c1c1e;--surface2:#2c2c2e;--fg:#f5f5f7;--muted:#98989f;--line:rgba(235,235,245,.16);--accent:#0a84ff;--tint:rgba(10,132,255,.22);
+--in:#32d74b;--neg:#ff453a;--warn:#f2c14e;--warn-bg:#2b2410;--err-bg:#3a1a1a;--glass:rgba(28,28,30,.74);--shadow:0 8px 30px rgba(0,0,0,.7);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1c1c1e;--surface2:#2c2c2e;--fg:#f5f5f7;--muted:#98989f;--line:rgba(235,235,245,.16);--accent:#0a84ff;--tint:rgba(10,132,255,.22);
+--in:#32d74b;--neg:#ff453a;--warn:#f2c14e;--warn-bg:#2b2410;--err-bg:#3a1a1a;--glass:rgba(28,28,30,.74);--shadow:0 8px 30px rgba(0,0,0,.7);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--sans);margin:0;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main.wrap{padding-block:12px calc(120px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
+h1.title{font-size:34px;font-weight:800;letter-spacing:-.035em;margin:6px 0 0;line-height:1.1;text-wrap:balance}
+h2{font-size:20px;margin:0;letter-spacing:-.02em;text-wrap:balance}h3{font-size:17px;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.in{color:var(--in)}.neg{color:var(--neg)}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border-radius:18px;padding:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+nav.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:2px;padding:6px;border-radius:28px;width:min(440px,calc(100vw - 24px));
+background:var(--glass);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--shadow),0 0 0 .5px var(--line)}
+nav.dock a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;border-radius:22px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600;transition:background .2s,color .2s}
+nav.dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.dock a[aria-current="page"]{color:var(--accent);background:var(--tint)}
+.hero .lbl{font-size:14px;font-weight:600;color:var(--muted)}
+.hero .big{font-size:46px;font-weight:700;letter-spacing:-.04em;line-height:1.08;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:.48em;font-weight:600;color:var(--muted);letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;gap:6px;align-items:center;background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:4px 0;min-height:0;color:var(--fg);font-size:12px;font-weight:600}
+.qa .c{width:54px;height:54px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.qa svg,.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.plastic{position:relative;border-radius:20px;padding:16px 18px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;min-width:0;aspect-ratio:1.586;text-align:left;
+box-shadow:0 -1px 0 rgba(255,255,255,.35) inset,0 14px 28px -10px rgba(0,0,0,.5);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.plastic::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.32),transparent 55%),radial-gradient(80% 60% at 100% 100%,rgba(0,0,0,.28),transparent 60%)}
+.plastic>*{position:relative}.plastic.tap{cursor:pointer}.plastic.tap:active{transform:scale(.985)}
+.plastic .top,.plastic .bot,.plastic .mid{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.plastic .nm,.plastic .pb{font-weight:700;font-size:17px;letter-spacing:-.015em}.plastic .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plastic .pb{font-variant-numeric:tabular-nums;white-space:nowrap}
+.plastic .bot{font-size:13px;opacity:.9;font-weight:500}.emv{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#f6e3b4,#c79c46);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.plastic .kind{font-size:12px;font-weight:600;opacity:.85;letter-spacing:.02em}
+.stack{display:flex;flex-direction:column}.stack .plastic{height:200px;aspect-ratio:auto;margin-top:-126px}.stack .plastic:first-child{margin-top:0}
+.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.add-tile{border:1.5px dashed var(--line);border-radius:20px;aspect-ratio:1.586;display:grid;place-items:center;background:none;color:var(--accent);font-weight:600}
+.group{background:var(--surface);border-radius:16px;overflow:hidden}.grp-h{font-size:13px;font-weight:600;color:var(--muted);margin:0 6px 6px}
+.opwrap{position:relative}.opwrap+.opwrap::before{content:"";position:absolute;top:0;left:66px;right:0;border-top:.5px solid var(--line)}
+.oprow{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:11px 14px;cursor:pointer}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--fg)}.ico svg{width:20px;height:20px}
+.ico.in{background:color-mix(in srgb,var(--in) 18%,transparent);color:var(--in)}.ico.tr{background:var(--tint);color:var(--accent)}
+.opmain{min-width:0;overflow-wrap:anywhere}.opmain .t{font-weight:600}.opmain .s{font-size:13px;color:var(--muted)}.amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.opacts{display:flex;gap:8px;padding:0 14px 12px 66px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;border:0;background:var(--tint);color:var(--accent);padding:10px 16px;border-radius:12px;min-height:44px;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active{transform:scale(.97);opacity:.85}button.primary{background:var(--accent);color:var(--accent-fg)}
+button.danger{background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg)}button.danger.primary{background:var(--neg);color:#fff}
+button.plain{display:inline-flex;align-items:center;gap:2px}button.plain svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}button.wide{width:100%;min-height:50px;font-size:17px;border-radius:14px}button.plain{background:none;padding:6px 8px;min-height:0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--surface2);border:0;border-radius:12px;padding:12px 14px;min-height:46px;width:100%}
+.full{grid-column:1/-1}
+.seg{display:flex;background:var(--surface2);border-radius:11px;padding:2px;gap:2px}
+.seg label{flex:1;position:relative;justify-content:center;align-items:center;text-align:center;padding:8px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--fg);cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;min-height:0}
+.seg label:has(input:checked){background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}.seg label:has(input:focus-visible){outline:2px solid var(--accent)}
+.sheet .seg label:has(input:checked){background:var(--bg)}
+.amount input{font-size:44px;font-weight:700;text-align:center;letter-spacing:-.03em;background:none;min-height:64px;padding:0}.amount label{align-items:center}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px}.msg button{display:block;margin-top:8px;min-height:36px;padding:6px 12px;font-size:14px}.msg.warn{background:var(--warn-bg);color:var(--warn)}.msg.info{background:var(--tint);color:var(--accent)}.msg.err{background:var(--err-bg);color:var(--neg)}
+.bars{display:flex;flex-direction:column;gap:12px}.bar-r{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px}
+.track{grid-column:1/-1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:4px}
+.legal h3{margin-top:16px}.legal ul{margin:4px 0 8px;padding-left:20px}.legal li{margin-bottom:6px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:40;animation:fade .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:600px;max-height:92dvh;overflow:auto;background:var(--surface);border-radius:26px 26px 0 0;z-index:41;
+padding:8px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}.sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+@media (min-width:700px){.sheet{top:50%;bottom:auto;transform:translateY(-50%);border-radius:26px;animation:pop .24s cubic-bezier(.2,.8,.2,1)}}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}@keyframes pop{from{opacity:0;transform:translateY(-46%)}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;z-index:50;max-width:calc(100vw - 32px);font-weight:600;font-size:14px;animation:fade .2s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html{padding-top:env(safe-area-inset-top,0px)}</style>
+</head>
+<body>
+
+<main class="wrap" id="app"></main>
+<nav class="dock" id="tabs" aria-label="Разделы">
+<a href="#overview"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v2M4 7.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 1 4 7.5ZM16 14h.01"/></svg>Кошелёк</a>
+<a href="#ops"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Операции</a>
+<a href="#cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>Карты</a>
+<a href="#legal"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.500 7-10V6l-7-3ZM9.500 12l2 2 3.500-4"/></svg>Данные</a>
+</nav>
+<script>
+const Core = (() => {
+  const CUR = { KZT: '₸', USD: '$', EUR: '€', RUB: '₽' };
+  const KINDS = ['debit', 'credit', 'savings'];
+  const TYPES = ['in', 'out', 'tr'];
+  const MAXM = 1e13; // 100 млрд в минимальных единицах — запас до потери точности
+
+  function parseMoney(raw, opt) {
+    opt = opt || {};
+    let s = String(raw == null ? '' : raw).replace(/[\s  ']/g, '');
+    let neg = false;
+    if (opt.allowNeg && s[0] === '-') { neg = true; s = s.slice(1); }
+    if (!/^\d{1,11}([.,]\d{1,2})?$/.test(s)) return null;
+    const p = s.split(/[.,]/);
+    const v = parseInt(p[0], 10) * 100 + parseInt((p[1] || '').padEnd(2, '0') || '0', 10);
+    if (v === 0 && !opt.allowZero) return null;
+    return neg ? -v : v;
+  }
+  function formatMoney(minor, cur) {
+    const neg = minor < 0, a = Math.abs(minor);
+    const int = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    const frac = String(a % 100).padStart(2, '0');
+    return (neg ? '−' : '') + int + ',' + frac + ' ' + (CUR[cur] || cur);
+  }
+  function toInput(minor) {
+    const neg = minor < 0, a = Math.abs(minor);
+    return (neg ? '-' : '') + Math.floor(a / 100) + '.' + String(a % 100).padStart(2, '0');
+  }
+  // Возвращает текст ошибки или null. Номера карт, ИИН, CVV и PIN хранить нельзя.
+  function guardText(t, max) {
+    t = String(t == null ? '' : t);
+    if (max && t.length > max) return 'Слишком длинный текст (максимум ' + max + ' символов).';
+    const runs = t.match(/\d(?:[ -]?\d){11,}/g);
+    if (runs) return 'Похоже на номер карты или ИИН. Не записывай его: приложению хватит последних 4 цифр.';
+    if (/(cvv2?|cvc2?|cid|пин(?:-?код)?|pin|код\s*безопасности)\D{0,6}\d{3,6}/i.test(t))
+      return 'Не записывай CVV и PIN-код: их нельзя хранить нигде, кроме твоей головы.';
+    return null;
+  }
+  const dateOk = (s) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split('-').map(Number);
+    const x = new Date(y, m - 1, d);
+    return y >= 2000 && x.getFullYear() === y && x.getMonth() === m - 1 && x.getDate() === d;
+  };
+  const todayStr = (now) => {
+    const d = now || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const isInt = (n) => Number.isSafeInteger(n);
+
+  function balances(s) {
+    const b = {}, cur = {};
+    s.cards.forEach((c) => { b[c.id] = c.open; cur[c.id] = c.cur; });
+    s.ops.forEach((o) => {
+      if (!(o.cardId in b)) return;
+      if (o.type === 'in') b[o.cardId] += o.amount;
+      else if (o.type === 'out') b[o.cardId] -= o.amount;
+      else if (o.type === 'tr' && o.toCardId in b) {
+        b[o.cardId] -= o.amount;
+        b[o.toCardId] += o.toAmount;
+      }
+    });
+    return b;
+  }
+  function summarize(s, ym, cur, cardId) {
+    const curOf = {};
+    s.cards.forEach((c) => { curOf[c.id] = c.cur; });
+    const r = { income: 0, expense: 0, byCat: {} };
+    s.ops.forEach((o) => {
+      if (o.date.slice(0, 7) !== ym || curOf[o.cardId] !== cur || (cardId && o.cardId !== cardId)) return;
+      if (o.type === 'in') r.income += o.amount;
+      if (o.type === 'out') { r.expense += o.amount; r.byCat[o.cat] = (r.byCat[o.cat] || 0) + o.amount; }
+    });
+    return r;
+  }
+  function normalize(d) {
+    let dropped = 0;
+    const out = { v: 1, cards: [], ops: [], meta: {} };
+    if (!d || typeof d !== 'object') return { state: out, dropped: 0, bad: true };
+    const str = (x, n) => typeof x === 'string' && x.length <= n && !guardText(x, n);
+    const ids = new Set();
+    (Array.isArray(d.cards) ? d.cards : []).forEach((c) => {
+      const ok = c && str(c.id, 40) && !ids.has(c.id) && str(c.name, 40) && c.name.trim() &&
+        str(c.bank || '', 40) && /^(\d{4})?$/.test(c.last4 || '') && c.cur in CUR && KINDS.includes(c.kind) &&
+        isInt(c.open) && Math.abs(c.open) <= MAXM && isInt(c.limit || 0) && (c.limit || 0) >= 0 && (c.limit || 0) <= MAXM;
+      if (!ok) { dropped++; return; }
+      ids.add(c.id);
+      out.cards.push({ id: c.id, name: c.name.trim(), bank: (c.bank || '').trim(), last4: c.last4 || '', cur: c.cur,
+        kind: c.kind, open: c.open, limit: c.limit || 0, hue: [0, 1, 2, 3, 4].includes(c.hue) ? c.hue : 0 });
+    });
+    const curOf = {};
+    out.cards.forEach((c) => { curOf[c.id] = c.cur; });
+    const opIds = new Set();
+    (Array.isArray(d.ops) ? d.ops : []).forEach((o) => {
+      let ok = o && str(o.id, 40) && !opIds.has(o.id) && dateOk(o.date) && TYPES.includes(o.type) &&
+        o.cardId in curOf && isInt(o.amount) && o.amount > 0 && o.amount <= MAXM &&
+        str(o.cat || '', 30) && str(o.note || '', 120);
+      if (ok && o.type === 'tr') {
+        ok = o.toCardId in curOf && o.toCardId !== o.cardId && isInt(o.toAmount) && o.toAmount > 0 && o.toAmount <= MAXM &&
+          (curOf[o.cardId] !== curOf[o.toCardId] || o.toAmount === o.amount);
+      }
+      if (!ok) { dropped++; return; }
+      opIds.add(o.id);
+      const n = { id: o.id, date: o.date, type: o.type, cardId: o.cardId, amount: o.amount, cat: o.cat || '', note: (o.note || '').trim() };
+      if (o.type === 'tr') { n.toCardId = o.toCardId; n.toAmount = o.toAmount; n.cat = ''; }
+      out.ops.push(n);
+    });
+    if (d.meta && typeof d.meta.lastExport === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.meta.lastExport)) out.meta.lastExport = d.meta.lastExport;
+    if (d.meta && d.meta.demo === true) out.meta.demo = true;
+    return { state: out, dropped };
+  }
+  const csvCell = (v) => {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // защита от формул в Excel
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  return { CUR, KINDS, TYPES, parseMoney, formatMoney, toInput, guardText, dateOk, todayStr, uid, balances, summarize, normalize, csvCell };
+})();
+(() => {
+const KEY = 'my-cards-v1';
+const $app = document.getElementById('app');
+const EXP_CATS = ['Еда', 'Транспорт', 'Жильё', 'Связь и интернет', 'Подписки', 'Здоровье', 'Учёба', 'Развлечения', 'Покупки', 'Другое'];
+const IN_CATS = ['Фриланс', 'Стипендия', 'Перевод от близких', 'Возврат', 'Другое'];
+const KIND_NAME = { debit: 'Дебетовая', credit: 'Кредитная', savings: 'Накопительная' };
+const MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+let state = { v: 1, cards: [], ops: [], meta: {} };
+let storageOk = true, importNote = '';
+const ui = { ovMonth: Core.todayStr().slice(0, 7), cardForm: null, opForm: null, f: { card: '', type: '', month: '', q: '' }, confirm: null, focus: null, openOp: null, sheetKey: null, pending: null };
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked') e.checked = !!v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const money = (m, cur) => Core.formatMoney(m, cur);
+const cardById = (id) => state.cards.find((c) => c.id === id);
+const cardLabel = (c) => c.name + (c.last4 ? ' ••' + c.last4 : '');
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const r = Core.normalize(JSON.parse(raw));
+      state = r.state;
+      if (r.dropped) importNote = 'При загрузке пропущено повреждённых записей: ' + r.dropped + '.';
+    }
+  } catch (e) { /* пустое или недоступное хранилище */ }
+  try { localStorage.setItem(KEY + '-t', '1'); localStorage.removeItem(KEY + '-t'); } catch (e) { storageOk = false; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; } catch (e) { storageOk = false; }
+}
+function toast(text) {
+  document.querySelectorAll('.toast').forEach((t) => t.remove());
+  const t = h('div', { class: 'toast', role: 'status' }, text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3200);
+}
+function ask(key, label, run, cls) {
+  // двухшаговое подтверждение внутри страницы (confirm() в артефактах не работает)
+  const armed = ui.confirm === key;
+  return h('button', { class: (cls || 'danger') + (armed ? ' primary' : ''), type: 'button', onclick: () => {
+    if (armed) { ui.confirm = null; run(); return; }
+    ui.confirm = key; render();
+    setTimeout(() => { if (ui.confirm === key) { ui.confirm = null; render(); } }, 5000);
+  } }, armed ? 'Точно? Нажми ещё раз' : label);
+}
+let installEvt = null;
+const hostedPage = !!(window.claude && window.claude.use);
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installHidden = () => { try { return localStorage.getItem('install-hidden') === '1'; } catch (e) { return false; } };
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; render(); });
+window.addEventListener('appinstalled', () => { installEvt = null; render(); });
+function installBanner() {
+  if (hostedPage || isStandalone() || installHidden() || !/^https?:$/.test(location.protocol)) return null;
+  const hide = h('button', { class: 'plain', type: 'button', onclick: () => { try { localStorage.setItem('install-hidden', '1'); } catch (e) { /* без хранилища */ } render(); } }, 'Скрыть');
+  if (installEvt) return h('div', { class: 'msg info' }, 'Можно поставить на экран телефона как приложение. ',
+    h('button', { class: 'primary', type: 'button', onclick: async () => { const e = installEvt; e.prompt(); try { await e.userChoice; } catch (x) { /* отмена */ } installEvt = null; render(); } }, 'Установить'), hide);
+  if (isIOS()) return h('div', { class: 'msg info' }, 'Чтобы поставить как приложение: нажми «Поделиться» в Safari, затем «На экран “Домой”».', hide);
+  return null;
+}
+function banners() {
+  const out = [];
+  const ib = installBanner(); if (ib) out.push(ib);
+  if (!storageOk) out.push(h('div', { class: 'msg warn', role: 'alert' }, 'Браузер не даёт сохранять данные (приватное окно или заблокированное хранилище). Всё, что ты введёшь, пропадёт при закрытии вкладки. Сделай экспорт в разделе «Право и данные».'));
+  if (importNote) out.push(h('div', { class: 'msg warn' }, importNote));
+  if (state.meta.demo) out.push(h('div', { class: 'msg warn' }, 'Сейчас показан пример с выдуманными цифрами. ',
+    ask('wipe-demo', 'Удалить пример и начать с нуля', () => { state = { v: 1, cards: [], ops: [], meta: {} }; save(); toast('Пример удалён'); render(); }, 'danger')));
+  return out;
+}
+
+function monthLabel(ym) { const [y, m] = ym.split('-').map(Number); return MONTHS[m - 1] + ' ' + y; }
+function shiftMonth(ym, d) {
+  const [y, m] = ym.split('-').map(Number), x = new Date(y, m - 1 + d, 1);
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0');
+}
+
+function emptyState() {
+  return h('div', { class: 'panel' },
+    h('h2', null, 'Пока ни одной карты'),
+    h('p', { class: 'muted' }, 'Добавь карту, а потом записывай доходы, расходы и переводы между своими картами. Номер карты, CVV и PIN вводить не нужно: приложение их даже не принимает.'),
+    h('div', { class: 'row', style: 'justify-content:flex-start' },
+      h('button', { class: 'primary', type: 'button', onclick: () => { ui.cardForm = { id: null }; location.hash = '#cards'; render(); } }, 'Добавить карту'),
+      h('button', { type: 'button', onclick: loadDemo }, 'Посмотреть на примере')));
+}
+function loadDemo() {
+  const t = Core.todayStr(), ym = t.slice(0, 7);
+  const a = 'demo-a', b = 'demo-b', c = 'demo-c';
+  state = { v: 1, meta: { demo: true }, cards: [
+    { id: a, name: 'Основная', bank: 'Пример-банк', last4: '0001', cur: 'KZT', kind: 'debit', open: 15000000, limit: 0, hue: 0 },
+    { id: b, name: 'Кредитка', bank: 'Пример-банк', last4: '0002', cur: 'KZT', kind: 'credit', open: 0, limit: 30000000, hue: 2 },
+    { id: c, name: 'Доллары', bank: 'Пример-банк', last4: '', cur: 'USD', kind: 'savings', open: 20000, limit: 0, hue: 1 }],
+  ops: [
+    { id: 'd1', date: ym + '-01', type: 'in', cardId: a, amount: 25000000, cat: 'Фриланс', note: 'Пример: оплата проекта' },
+    { id: 'd2', date: ym + '-02', type: 'out', cardId: a, amount: 1850000, cat: 'Еда', note: 'Пример' },
+    { id: 'd3', date: ym + '-03', type: 'out', cardId: b, amount: 4200000, cat: 'Покупки', note: 'Пример' },
+    { id: 'd4', date: ym + '-04', type: 'tr', cardId: a, toCardId: c, amount: 4700000, toAmount: 9400, note: 'Пример: покупка валюты' },
+    { id: 'd5', date: ym + '-05', type: 'out', cardId: a, amount: 950000, cat: 'Связь и интернет', note: 'Пример' }].filter((o) => o.date <= t) };
+  save(); toast('Загружен пример'); render();
+}
+
+const ICON = {
+  out: 'M7 17 17 7M8 7h9v9', in: 'M17 7 7 17M16 17H7V8', tr: 'M7 7h11m0 0-3-3m3 3-3 3M17 17H6m0 0 3-3m-3 3 3 3',
+  plus: 'M12 5v14M5 12h14', back: 'm15 5-7 7 7 7', card: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zM3 10h18' };
+function svgIcon(name) {
+  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', ICON[name]); s.append(p); return s;
+}
+const GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function dayLabel(d) {
+  const t = Core.todayStr(), y = new Date(); y.setDate(y.getDate() - 1);
+  if (d === t) return 'Сегодня'; if (d === Core.todayStr(y)) return 'Вчера';
+  const [yy, mm, dd] = d.split('-').map(Number);
+  return dd + ' ' + GEN[mm - 1] + (yy !== Number(t.slice(0, 4)) ? ' ' + yy : '');
+}
+function bigMoney(m, cur) {
+  const s = money(m, cur), i = s.indexOf(',');
+  return h('span', { class: 'big num' + (m < 0 ? ' neg' : '') }, s.slice(0, i), h('small', null, s.slice(i)));
+}
+function plastic(c, b, opts) {
+  opts = opts || {};
+  const go = () => { ui.focus = c.id; if (location.hash !== '#overview') location.hash = '#overview'; render(); window.scrollTo({ top: 0 }); };
+  return h('div', { class: 'plastic' + (opts.tap ? ' tap' : ''), style: 'background:var(--g' + c.hue + ')', role: opts.tap ? 'button' : null, tabindex: opts.tap ? 0 : null,
+    'aria-label': cardLabel(c) + ', ' + money(b, c.cur), onclick: opts.tap ? go : null, onkeydown: opts.tap ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } : null },
+    h('div', { class: 'top' }, h('span', { class: 'nm' }, c.name), h('span', { class: 'pb' }, money(b, c.cur))),
+    h('div', { class: 'mid' }, h('span', { class: 'emv', 'aria-hidden': 'true' }), h('span', { class: 'kind' }, KIND_NAME[c.kind] + ' · ' + c.cur)),
+    h('div', { class: 'bot' }, h('span', null, c.last4 ? '•••• ' + c.last4 : (c.bank || '')), h('span', null, c.last4 && c.bank ? c.bank : '')));
+}
+function openOp(type, cardId) { ui.opForm = { id: null, type, card: cardId || (state.cards[0] || {}).id }; render(); }
+function quick(cardId) {
+  const q = (name, label, fn) => h('button', { class: 'qa', type: 'button', onclick: fn }, h('span', { class: 'c' }, svgIcon(name)), label);
+  return h('div', { class: 'quick' },
+    q('out', 'Расход', () => openOp('out', cardId)), q('in', 'Доход', () => openOp('in', cardId)),
+    q('tr', 'Перевод', () => openOp('tr', cardId)), q('plus', 'Карта', () => { ui.cardForm = { id: null }; render(); }));
+}
+function monthBlock(cur, ym, cardId) {
+  const r = Core.summarize(state, ym, cur, cardId);
+  const cats = Object.entries(r.byCat).sort((x, y) => y[1] - x[1]);
+  return h('div', { class: 'panel' },
+    h('div', { class: 'row' }, h('h3', { style: 'margin:0' }, 'Месяц, ' + cur),
+      h('div', { class: 'row', style: 'gap:6px' },
+        h('button', { type: 'button', 'aria-label': 'Предыдущий месяц', onclick: () => { ui.ovMonth = shiftMonth(ui.ovMonth, -1); render(); } }, '‹'),
+        h('button', { type: 'button', 'aria-label': 'Следующий месяц', onclick: () => { ui.ovMonth = shiftMonth(ui.ovMonth, 1); render(); } }, '›'))),
+    h('p', { class: 'muted small' }, monthLabel(ym)),
+    h('div', { class: 'chips', style: 'margin-bottom:14px' }, h('span', { class: 'chip' }, 'Доходы ', h('span', { class: 'num in' }, money(r.income, cur))),
+      h('span', { class: 'chip' }, 'Расходы ', h('span', { class: 'num' }, money(r.expense, cur)))),
+    cats.length ? h('div', { class: 'bars' }, cats.map(([n, v]) => h('div', { class: 'bar-r' }, h('span', null, n || 'Без категории'), h('span', { class: 'num' }, money(v, cur)),
+      h('div', { class: 'track' }, h('div', { class: 'fill', style: 'width:' + Math.max(3, Math.round(v / r.expense * 100)) + '%' }))))) : h('p', { class: 'muted small' }, 'Расходов за этот месяц нет.'));
+}
+
+function viewOverview() {
+  if (ui.focus && !cardById(ui.focus)) ui.focus = null;
+  if (ui.focus) return viewDetail(cardById(ui.focus));
+  if (!state.cards.length) return [h('h1', { class: 'title' }, 'Кошелёк'), ...banners(), emptyState()];
+  const bal = Core.balances(state), curs = [...new Set(state.cards.map((c) => c.cur))];
+  const hero = h('div', { class: 'hero' }, curs.map((cur, i) => h('div', { style: i ? 'margin-top:6px' : '' },
+    h('div', { class: 'lbl' }, i ? 'Всего, ' + cur : 'Всего на картах, ' + cur), bigMoney(state.cards.filter((c) => c.cur === cur).reduce((s, c) => s + bal[c.id], 0), cur))));
+  return [h('h1', { class: 'title' }, 'Кошелёк'), ...banners(), hero, quick(null),
+    h('div', { class: 'stack' }, state.cards.map((c) => plastic(c, bal[c.id], { tap: true }))),
+    h('p', { class: 'muted small', style: 'text-align:center;margin:-6px 0 0' }, 'Нажми на карту, чтобы открыть её'),
+    ...curs.map((cur) => monthBlock(cur, ui.ovMonth))];
+}
+
+function viewDetail(c) {
+  const b = Core.balances(state)[c.id];
+  const credit = c.kind === 'credit';
+  return [h('div', { class: 'row' }, h('button', { class: 'plain', type: 'button', onclick: () => { ui.focus = null; render(); window.scrollTo({ top: 0 }); } }, svgIcon('back'), ' Кошелёк'),
+      h('button', { class: 'plain', type: 'button', onclick: () => { ui.cardForm = { id: c.id }; render(); } }, 'Изменить')),
+    ...banners(), plastic(c, b), h('div', { class: 'hero' }, h('div', { class: 'lbl' }, 'Баланс'), bigMoney(b, c.cur),
+      credit ? h('div', { class: 'muted small' }, 'Лимит ' + money(c.limit, c.cur) + ' · доступно ' + money(b + c.limit, c.cur)) : (b < 0 ? h('div', { class: 'neg small' }, 'Баланс отрицательный: проверь операции') : null)),
+    quick(c.id), monthBlock(c.cur, ui.ovMonth, c.id), h('h2', null, 'Операции по карте'), opList(state.ops.filter((o) => o.cardId === c.id || o.toCardId === c.id), 40),
+    h('div', null, ask('del-card-' + c.id, 'Удалить карту и её операции', () => {
+      state.ops = state.ops.filter((o) => o.cardId !== c.id && o.toCardId !== c.id);
+      state.cards = state.cards.filter((x) => x.id !== c.id); ui.focus = null; save(); toast('Карта удалена'); render();
+    }))];
+}
+
+function errBox(list) { return list.length ? h('div', { class: 'msg err full', role: 'alert' }, list.map((e) => h('div', null, e))) : null; }
+function val(form, name) { return (form.elements[name].value || '').trim(); }
+
+function cardForm() {
+  const f = ui.cardForm, c = f.id ? cardById(f.id) : null;
+  const hasOps = c && state.ops.some((o) => o.cardId === c.id || o.toCardId === c.id);
+  const box = h('div', { class: 'full' });
+  const form = h('form', { novalidate: true, onsubmit: (ev) => {
+    ev.preventDefault();
+    const e = [], g = (n) => val(form, n);
+    const name = g('name'), bank = g('bank'), last4 = g('last4'), cur = g('cur'), kind = g('kind');
+    if (!name) e.push('Дай карте название, например «Основная».');
+    [['Название', name, 40], ['Банк', bank, 40]].forEach(([l, v, m]) => { const x = Core.guardText(v, m); if (x) e.push(l + ': ' + x); });
+    if (last4 && !/^\d{4}$/.test(last4)) e.push('Последние цифры: ровно 4 цифры или оставь поле пустым. Полный номер вводить нельзя.');
+    const open = Core.parseMoney(g('open') || '0', { allowNeg: true, allowZero: true });
+    if (open == null) e.push('Начальный баланс: введи число, например 150000 или 1234,50 (не больше двух знаков после запятой).');
+    const limit = kind === 'credit' ? Core.parseMoney(g('limit') || '0', { allowZero: true }) : 0;
+    if (limit == null) e.push('Кредитный лимит: введи число без минуса.');
+    box.replaceChildren(...(errBox(e) ? [errBox(e)] : []));
+    if (e.length) return;
+    const rec = { id: c ? c.id : Core.uid(), name, bank, last4, cur: c && hasOps ? c.cur : cur, kind, open, limit, hue: Number(g('hue')) };
+    if (c) Object.assign(c, rec); else state.cards.push(rec);
+    ui.cardForm = null; save(); toast(c ? 'Карта обновлена' : 'Карта добавлена'); render();
+  } },
+    h('label', null, 'Название', h('input', { id: 'c-name', name: 'name', maxlength: 40, value: c ? c.name : '', placeholder: 'Основная', autocomplete: 'off' })),
+    h('label', null, 'Банк (необязательно)', h('input', { id: 'c-bank', name: 'bank', maxlength: 40, value: c ? c.bank : '', autocomplete: 'off' })),
+    h('label', null, 'Последние 4 цифры (необязательно)', h('input', { id: 'c-last4', name: 'last4', maxlength: 4, inputmode: 'numeric', value: c ? c.last4 : '', autocomplete: 'off' })),
+    h('label', null, 'Тип', h('select', { id: 'c-kind', name: 'kind', onchange: (ev) => { form.elements.limit.closest('label').hidden = ev.target.value !== 'credit'; } },
+      Core.KINDS.map((k) => h('option', { value: k, selected: c && c.kind === k }, KIND_NAME[k])))),
+    h('label', null, 'Валюта' + (hasOps ? ' (нельзя менять, есть операции)' : ''),
+      h('select', { id: 'c-cur', name: 'cur', disabled: hasOps }, Object.keys(Core.CUR).map((k) => h('option', { value: k, selected: c && c.cur === k }, k)))),
+    h('label', null, 'Баланс на старте', h('input', { id: 'c-open', name: 'open', inputmode: 'decimal', value: c ? Core.toInput(c.open) : '0', placeholder: '0' })),
+    h('label', { hidden: !(c && c.kind === 'credit') }, 'Кредитный лимит', h('input', { id: 'c-limit', name: 'limit', inputmode: 'decimal', value: c ? Core.toInput(c.limit) : '0' })),
+    h('label', null, 'Цвет', h('select', { id: 'c-hue', name: 'hue' }, ['Изумруд', 'Океан', 'Закат', 'Фиалка', 'Графит'].map((n, i) => h('option', { value: i, selected: c && c.hue === i }, n)))),
+    box,
+    h('div', { class: 'full' }, h('button', { class: 'primary wide', type: 'submit' }, c ? 'Сохранить' : 'Добавить карту')));
+  return h('div', null, h('p', { class: 'muted small' }, 'Баланс на старте: сколько было на карте, когда ты начал вести учёт. Для кредитки долг пиши с минусом, например -50000.'), form);
+}
+function viewCards() {
+  const bal = Core.balances(state);
+  return [h('h1', { class: 'title' }, 'Карты'), ...banners(),
+    h('div', { class: 'cards2' }, state.cards.map((c) => plastic(c, bal[c.id], { tap: true })),
+      h('button', { class: 'add-tile', type: 'button', onclick: () => { ui.cardForm = { id: null }; render(); } }, '+ Новая карта'))];
+}
+
+function opForm() {
+  const f = ui.opForm, o = f.id ? state.ops.find((x) => x.id === f.id) : null;
+  const type = f.type || (o ? o.type : 'out');
+  const box = h('div', { class: 'full' });
+  const curOfSel = (name) => { const c = cardById(form.elements[name].value); return c ? c.cur : ''; };
+  const sync = () => {
+    const t = form.elements.type.value, fromCur = curOfSel('cardId'), toCur = t === 'tr' ? curOfSel('toCardId') : '';
+    form.elements.toCardId.closest('label').hidden = t !== 'tr';
+    form.elements.cat.closest('label').hidden = t === 'tr';
+    const cross = t === 'tr' && fromCur && toCur && fromCur !== toCur;
+    form.elements.toAmount.closest('label').hidden = !cross;
+    form.querySelector('[name=amountLabel]').textContent = 'Сумма' + (fromCur ? ', ' + fromCur : '');
+    form.querySelector('[name=toAmountLabel]').textContent = 'Сколько пришло' + (toCur ? ', ' + toCur : '');
+    const list = t === 'in' ? IN_CATS : EXP_CATS, sel = form.elements.cat;
+    if (![...sel.options].every((x, i) => x.value === list[i]) || sel.options.length !== list.length)
+      sel.replaceChildren(...list.map((n) => h('option', { value: n }, n)));
+  };
+  const cardOpts = (sel) => state.cards.map((c) => h('option', { value: c.id, selected: sel === c.id }, cardLabel(c) + ' · ' + c.cur));
+  const form = h('form', { novalidate: true, onchange: sync, onsubmit: (ev) => {
+    ev.preventDefault();
+    const e = [], g = (n) => val(form, n), t = g('type'), from = cardById(g('cardId')), to = t === 'tr' ? cardById(g('toCardId')) : null;
+    const date = g('date'), note = g('note');
+    if (!from) e.push('Выбери карту.');
+    if (!Core.dateOk(date)) e.push('Дата некорректна.'); else if (date > Core.todayStr()) e.push('Дата в будущем: записывай операцию, когда она произошла.');
+    const amount = Core.parseMoney(g('amount'));
+    if (amount == null) e.push('Сумма: положительное число, до двух знаков после запятой (например 2500 или 2500,50).');
+    const x = Core.guardText(note, 120); if (x) e.push('Заметка: ' + x);
+    let toAmount = amount;
+    if (t === 'tr') {
+      if (!to) e.push('Выбери карту, на которую переводишь.');
+      else if (from && to.id === from.id) e.push('Перевод на ту же карту невозможен.');
+      else if (from && to.cur !== from.cur) { toAmount = Core.parseMoney(g('toAmount')); if (toAmount == null) e.push('Укажи, сколько пришло на вторую карту (валюты разные, курс банка может отличаться).'); }
+    }
+    box.replaceChildren(...(errBox(e) ? [errBox(e)] : []));
+    if (e.length) return;
+    const rec = { id: o ? o.id : Core.uid(), date, type: t, cardId: from.id, amount, cat: t === 'tr' ? '' : g('cat'), note };
+    if (t === 'tr') { rec.toCardId = to.id; rec.toAmount = toAmount; }
+    if (o) state.ops[state.ops.indexOf(o)] = rec; else state.ops.push(rec);
+    if (state.meta.demo && !o) { /* пример остаётся, пока его не удалят */ }
+    ui.opForm = null; save();
+    const b = Core.balances(state)[from.id];
+    toast(b < 0 && from.kind !== 'credit' ? 'Сохранено. Внимание: баланс карты ушёл в минус' : 'Операция сохранена'); render();
+  } },
+    h('div', { class: 'full seg', style: 'order:-2' }, [['out', 'Расход'], ['in', 'Доход'], ['tr', 'Перевод']].map(([v, l]) =>
+      h('label', null, h('input', { type: 'radio', name: 'type', value: v, checked: v === type }), l))),
+    h('label', null, 'Дата', h('input', { id: 'o-date', type: 'date', name: 'date', value: o ? o.date : Core.todayStr(), max: Core.todayStr() })),
+    h('label', null, 'Карта (откуда)', h('select', { id: 'o-card', name: 'cardId' }, cardOpts(o ? o.cardId : f.card || (state.cards[0] || {}).id))),
+    h('label', null, 'Карта (куда)', h('select', { id: 'o-to', name: 'toCardId' }, cardOpts(o ? o.toCardId : (state.cards[1] || {}).id))),
+    h('label', { class: 'amount full', style: 'order:-1' }, h('span', { name: 'amountLabel' }, 'Сумма'), h('input', { id: 'o-amount', name: 'amount', inputmode: 'decimal', value: o ? Core.toInput(o.amount) : '', placeholder: '0,00', autocomplete: 'off' })),
+    h('label', null, h('span', { name: 'toAmountLabel' }, 'Сколько пришло'), h('input', { id: 'o-toamt', name: 'toAmount', inputmode: 'decimal', value: o && o.type === 'tr' ? Core.toInput(o.toAmount) : '', autocomplete: 'off' })),
+    h('label', null, 'Категория', h('select', { id: 'o-cat', name: 'cat' }, h('option', { value: o ? o.cat : '' }, o ? o.cat : ''))),
+    h('label', { class: 'full' }, 'Заметка (необязательно)', h('input', { id: 'o-note', name: 'note', maxlength: 120, value: o ? o.note : '', placeholder: 'Без номеров карт и паролей', autocomplete: 'off' })),
+    box,
+    h('div', { class: 'full' }, h('button', { class: 'primary wide', type: 'submit' }, o ? 'Сохранить' : 'Записать')));
+  setTimeout(() => {
+    sync();
+    if (!o) form.elements.amount.focus();
+    if (o && o.type !== 'tr') {
+      const sel = form.elements.cat;
+      if (![...sel.options].some((x) => x.value === o.cat)) sel.append(h('option', { value: o.cat }, o.cat || 'Без категории'));
+      sel.value = o.cat;
+    }
+  }, 0);
+  return form;
+}
+
+let lastFocus = null;
+function closeSheet() { ui.opForm = null; ui.cardForm = null; render(); }
+function syncSheet() {
+  const key = ui.opForm ? 'op:' + (ui.opForm.id || 'new') : ui.cardForm ? 'card:' + (ui.cardForm.id || 'new') : null;
+  const cur = document.getElementById('sheet-root');
+  if (key === ui.sheetKey && (key == null || cur)) return;
+  if (cur) cur.remove();
+  document.body.style.overflow = key ? 'hidden' : '';
+  ui.sheetKey = key;
+  if (!key) { if (lastFocus && lastFocus.focus) lastFocus.focus(); return; }
+  lastFocus = document.activeElement;
+  const title = ui.opForm ? (ui.opForm.id ? 'Изменить операцию' : 'Новая операция') : (ui.cardForm.id ? 'Изменить карту' : 'Новая карта');
+  document.body.append(h('div', { id: 'sheet-root' }, h('div', { class: 'scrim', onclick: closeSheet }),
+    h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('div', { class: 'grab' }),
+      h('div', { class: 'sheet-h' }, h('h2', null, title), h('button', { class: 'plain', type: 'button', onclick: closeSheet }, 'Закрыть')),
+      ui.opForm ? opForm() : cardForm())));
+}
+
+function opList(ops, limit) {
+  const sorted = ops.map((o, i) => ({ o, i })).sort((x, y) => (x.o.date < y.o.date ? 1 : x.o.date > y.o.date ? -1 : y.i - x.i)).map((x) => x.o);
+  const rows = limit ? sorted.slice(0, limit) : sorted;
+  if (!rows.length) return h('div', { class: 'panel muted' }, state.ops.length ? 'По этим фильтрам ничего нет.' : 'Операций пока нет. Нажми «Расход» или «Доход».');
+  const groups = [];
+  rows.forEach((o) => { const g = groups[groups.length - 1]; if (g && g.d === o.date) g.items.push(o); else groups.push({ d: o.date, items: [o] }); });
+  const row = (o) => {
+    const c = cardById(o.cardId), to = o.toCardId ? cardById(o.toCardId) : null, open = ui.openOp === o.id;
+    const sub = o.type === 'tr' ? cardLabel(c) + ' → ' + (to ? cardLabel(to) : '?') : cardLabel(c) + (o.note ? ' · ' + o.note : '');
+    const amt = o.type === 'tr' ? money(o.amount, c.cur) + (to && to.cur !== c.cur ? ' → ' + money(o.toAmount, to.cur) : '') : (o.type === 'in' ? '+' : '−') + money(o.amount, c.cur);
+    const toggle = () => { ui.openOp = open ? null : o.id; ui.confirm = null; render(); };
+    return h('div', { class: 'opwrap' },
+      h('div', { class: 'oprow', role: 'button', tabindex: 0, 'aria-expanded': String(open), onclick: toggle, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
+        h('span', { class: 'ico ' + o.type }, svgIcon(o.type)),
+        h('div', { class: 'opmain' }, h('div', { class: 't' }, o.type === 'tr' ? 'Перевод' : (o.cat || 'Без категории')), h('div', { class: 's' }, sub)),
+        h('span', { class: 'amt' + (o.type === 'in' ? ' in' : '') }, amt)),
+      open ? h('div', { class: 'opacts' }, h('button', { type: 'button', onclick: () => { ui.opForm = { id: o.id }; render(); } }, 'Изменить'),
+        ask('del-op-' + o.id, 'Удалить', () => { state.ops = state.ops.filter((x) => x.id !== o.id); ui.openOp = null; save(); toast('Операция удалена'); render(); })) : null);
+  };
+  return h('div', { style: 'display:flex;flex-direction:column;gap:16px' }, groups.map((g) =>
+    h('div', null, h('div', { class: 'grp-h' }, dayLabel(g.d)), h('div', { class: 'group' }, g.items.map(row)))));
+}
+
+function viewOps() {
+  const box = h('div'), sums = h('div', { class: 'chips' });
+  const draw = () => {
+    const f = ui.f, q = f.q.toLowerCase();
+    const rows = state.ops.filter((o) => (!f.card || o.cardId === f.card || o.toCardId === f.card) && (!f.type || o.type === f.type) &&
+      (!f.month || o.date.startsWith(f.month)) && (!q || (o.note + ' ' + o.cat).toLowerCase().includes(q)));
+    const t = {};
+    rows.forEach((o) => { const c = cardById(o.cardId); if (!c || o.type === 'tr') return; const x = t[c.cur] || (t[c.cur] = { in: 0, out: 0 }); x[o.type] += o.amount; });
+    sums.replaceChildren(...Object.entries(t).map(([cur, x]) => h('span', { class: 'chip' }, h('span', { class: 'num in' }, '+' + money(x.in, cur)), h('span', { class: 'num' }, '−' + money(x.out, cur)))));
+    box.replaceChildren(opList(rows));
+  };
+  const filt = h('form', { onsubmit: (e) => e.preventDefault() },
+    h('label', null, 'Карта', h('select', { id: 'f-card', onchange: (e) => { ui.f.card = e.target.value; draw(); } }, h('option', { value: '' }, 'Все'), state.cards.map((c) => h('option', { value: c.id, selected: ui.f.card === c.id }, cardLabel(c))))),
+    h('label', null, 'Тип', h('select', { id: 'f-type', onchange: (e) => { ui.f.type = e.target.value; draw(); } }, [['', 'Все'], ['in', 'Доходы'], ['out', 'Расходы'], ['tr', 'Переводы']].map(([v, l]) => h('option', { value: v, selected: ui.f.type === v }, l)))),
+    h('label', null, 'Месяц', h('input', { id: 'f-month', type: 'month', value: ui.f.month, onchange: (e) => { ui.f.month = e.target.value; draw(); } })),
+    h('label', null, 'Поиск', h('input', { id: 'f-q', type: 'search', value: ui.f.q, placeholder: 'Категория или заметка', oninput: (e) => { ui.f.q = e.target.value; draw(); } })));
+  draw();
+  return [h('h1', { class: 'title' }, 'Операции'), ...banners(),
+    state.cards.length ? quick(null) : h('p', { class: 'muted' }, 'Сначала добавь карту в разделе «Карты».'),
+    state.ops.length ? h('div', { class: 'panel' }, filt) : null, sums, box];
+}
+
+const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+function viewLegal() {
+  const last = state.meta.lastExport;
+  const fileIn = h('input', { id: 'imp', type: 'file', accept: '.json,application/json', hidden: true, onchange: (e) => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    if (file.size > 5e6) { importNote = 'Файл больше 5 МБ: это не похоже на экспорт из этого приложения.'; render(); return; }
+    const rd = new FileReader();
+    rd.onload = () => {
+      try { const r = Core.normalize(JSON.parse(String(rd.result))); ui.pending = r.bad || !r.state.cards.length ? null : r; importNote = ui.pending ? '' : 'В файле нет карт: данные не загружены.'; }
+      catch (err) { ui.pending = null; importNote = 'Файл не прочитался: это не JSON из этого приложения.'; }
+      render();
+    };
+    rd.readAsText(file);
+  } });
+  const p = ui.pending;
+  const data = h('div', { class: 'panel' }, h('h3', null, 'Твои данные'),
+    h('p', null, 'Всё хранится только в этом браузере на этом устройстве. На сервер ничего не отправляется, аккаунта нет. Если очистить данные сайта или сменить устройство, записи пропадут, поэтому делай копию.'),
+    h('p', { class: 'muted small' }, last ? 'Последняя копия: ' + last.split('-').reverse().join('.') : 'Копию ещё не делал.'),
+    h('div', { class: 'row', style: 'justify-content:flex-start' },
+      h('button', { class: 'primary', type: 'button', onclick: () => exportFile('json') }, 'Скачать копию (JSON)'),
+      h('button', { type: 'button', onclick: () => exportFile('csv') }, 'Операции в CSV (для Excel)'),
+      h('button', { type: 'button', onclick: () => document.getElementById('imp').click() }, 'Загрузить копию'),
+      ask('wipe-all', 'Стереть всё', () => { state = { v: 1, cards: [], ops: [], meta: {} }; try { localStorage.removeItem(KEY); } catch (e) { /* нет доступа */ } toast('Все данные стёрты'); render(); })),
+    fileIn,
+    p ? h('div', { class: 'msg warn', style: 'margin-top:12px' }, 'В файле ' + p.state.cards.length + ' карт и ' + p.state.ops.length + ' операций' + (p.dropped ? ' (пропущено битых записей: ' + p.dropped + ')' : '') + '. Загрузка заменит текущие данные. ',
+      h('button', { class: 'primary', type: 'button', onclick: () => { state = p.state; ui.pending = null; save(); toast('Копия загружена'); render(); } }, 'Заменить'),
+      ' ', h('button', { type: 'button', onclick: () => { ui.pending = null; render(); } }, 'Отмена')) : null);
+  const law = h('div', { class: 'panel legal' }, h('h3', null, 'Что приложение не хранит и почему'),
+    h('ul', null,
+      h('li', null, 'Полный номер карты, срок действия, CVV/CVC и PIN. Приложение блокирует такой ввод в любых полях. По стандарту безопасности платёжных карт PCI DSS код CVV нельзя хранить после авторизации, а номер карты разрешено показывать только в маскированном виде (последние 4 цифры). Подробнее: ', link('https://www.pcisecuritystandards.org/', 'PCI Security Standards Council'), '.'),
+      h('li', null, 'ИИН, пароли и коды из СМС от банка, доступы к интернет-банку. Приложение никак не подключается к банку и не читает твои счета: все операции вносишь ты сам.')),
+    h('h3', null, 'Персональные данные (Казахстан)'),
+    h('p', null, 'Закон РК «О персональных данных и их защите» не применяется к сбору и обработке данных исключительно для личных и семейных нужд (ст. 3, п. 3, пп. 1). Условие: при этом не нарушаются права других лиц и требования законов. Источник: ', link('https://pavlodar.com/zakon/?all=all&dok=05410', 'текст закона'), '.'),
+    h('p', null, 'Если ты вёл бы учёт для других людей (например, для клиентов или как сервис), закон может применяться: понадобятся согласия, перечень данных, меры защиты, хранение баз на территории Казахстана. Для такого использования это приложение не предназначено. Бери за основу юриста и текст закона.'),
+    h('h3', null, 'Налоги и поступления на карту'),
+    h('p', null, 'Приложение не считает налоги и ничего не отправляет в налоговую. По данным пресс-релиза КГД, банки передают в налоговые органы сведения, если физлицо три месяца подряд получает деньги от 100 и более разных лиц на небизнес-счёт и сумма превышает 12 МЗП (в 2026 году 1 020 000 ₸). Передаются ИИН и итоговая сумма. Само по себе совпадение с критерием не означает нарушения, но может привести к запросу пояснений. Источник: ', link('https://www.gov.kz/memleket/entities/kgd-aktobe/press/news/details/1224990?lang=ru', 'КГД по Актюбинской области'), '.'),
+    h('p', null, 'Что считается доходом и нужно ли декларировать, зависит от твоей ситуации (самозанятость, ИП, разовые переводы от близких). Записывай доходы с понятной категорией и заметкой, чтобы потом было что показать. Точные условия проверяй в Налоговом кодексе РК и у налогового консультанта.'),
+    h('h3', null, 'Важно'),
+    h('p', { class: 'muted' }, 'Это справочная информация на 26.11.2026, а не юридическая консультация. Законы и пороги меняются. Баланс в приложении может отличаться от банковского из-за комиссий, холдов и курсов: сверяй с выпиской и добавляй недостающие операции.'));
+  return [h('h1', { class: 'title' }, 'Данные и право'), ...banners(), data, law];
+}
+
+async function exportFile(kind) {
+  try {
+    const hosted = !!(window.claude && window.claude.use);
+    const dl = hosted ? await window.claude.use('downloads') : null;
+    if (hosted && !dl) { toast('Скачивание здесь недоступно. Открой страницу в браузере.'); return; }
+    const today = Core.todayStr();
+    let data, name;
+    if (kind === 'json') { state.meta.lastExport = today; save(); data = JSON.stringify(state, null, 1); name = 'moi-karty-' + today + '.json'; }
+    else {
+      const head = ['Дата', 'Тип', 'Карта', 'Категория', 'Сумма', 'Валюта', 'Карта назначения', 'Сумма зачисления', 'Валюта зачисления', 'Заметка'];
+      const T = { in: 'Доход', out: 'Расход', tr: 'Перевод' };
+      const rows = state.ops.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).map((o) => {
+        const c = cardById(o.cardId), to = o.toCardId ? cardById(o.toCardId) : null, d = (m) => Core.toInput(m).replace('.', ',');
+        return [o.date, T[o.type], cardLabel(c), o.cat, d(o.amount), c.cur, to ? cardLabel(to) : '', to ? d(o.toAmount) : '', to ? to.cur : '', o.note];
+      });
+      data = '﻿' + [head, ...rows].map((r) => r.map(Core.csvCell).join(';')).join('\r\n'); name = 'operacii-' + today + '.csv';
+    }
+    if (dl) await dl.save({ filename: name, data });
+    else {
+      const url = URL.createObjectURL(new Blob([data], { type: kind === 'json' ? 'application/json' : 'text/csv;charset=utf-8' }));
+      const a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+    toast('Файл сохранён'); render();
+  } catch (e) {
+    if (e && e.code === 'declined') return;
+    toast('Не удалось сохранить файл' + (e && e.code ? ' (' + e.code + ')' : ''));
+  }
+}
+
+function render() {
+  const names = { overview: viewOverview, ops: viewOps, cards: viewCards, legal: viewLegal };
+  const key = names[location.hash.slice(1)] ? location.hash.slice(1) : 'overview';
+  document.querySelectorAll('#tabs a').forEach((a) => { if (a.getAttribute('href') === '#' + key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $app.replaceChildren(...[].concat(names[key]()).filter(Boolean));
+  syncSheet();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (ui.opForm || ui.cardForm)) closeSheet(); });
+window.addEventListener('hashchange', () => { ui.confirm = null; ui.openOp = null; render(); });
+load();
+render();
+})();
+</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
